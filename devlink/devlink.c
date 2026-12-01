@@ -7587,6 +7587,8 @@ struct resource {
 	bool size_valid;
 	uint64_t size_occ;
 	bool occ_valid;
+	uint8_t cmode;
+	bool cmode_valid;
 	uint64_t id;
 	struct list_head list;
 	struct list_head resource_list;
@@ -8941,6 +8943,8 @@ static int
 resource_parse(struct resource_ctx *ctx, struct resource *resource,
 	       struct nlattr **nla_resource)
 {
+	struct nlattr *nla_cmode;
+
 	if (!nla_resource[DEVLINK_ATTR_RESOURCE_NAME] ||
 	    !nla_resource[DEVLINK_ATTR_RESOURCE_SIZE] ||
 	    !nla_resource[DEVLINK_ATTR_RESOURCE_ID] ||
@@ -8967,6 +8971,12 @@ resource_parse(struct resource_ctx *ctx, struct resource *resource,
 	if (nla_resource[DEVLINK_ATTR_RESOURCE_OCC]) {
 		resource->size_occ = mnl_attr_get_u64(nla_resource[DEVLINK_ATTR_RESOURCE_OCC]);
 		resource->occ_valid = true;
+	}
+
+	nla_cmode = nla_resource[DEVLINK_ATTR_RESOURCE_CMODE];
+	if (nla_cmode) {
+		resource->cmode = mnl_attr_get_u8(nla_cmode);
+		resource->cmode_valid = true;
 	}
 
 	if (resource->size_new != resource->size)
@@ -9085,6 +9095,9 @@ static void resource_show(struct resource *resource,
 	pr_out_u64(dl, "size", resource->size);
 	if (resource->size != resource->size_new)
 		pr_out_u64(dl, "size_new", resource->size_new);
+	if (resource->cmode_valid)
+		print_string(PRINT_ANY, "cmode", " cmode %s",
+			     param_cmode_name(resource->cmode));
 	if (resource->occ_valid)
 		print_uint(PRINT_ANY, "occ", " occ %u",  resource->size_occ);
 	print_string(PRINT_ANY, "unit", " unit %s",
